@@ -255,7 +255,7 @@ class F1TeleopController(HardwareTeleopController):
         # 3. 双臂回零位，Placo 同步
         self.arm.move_to(self.home_pose_deg, r.home_duration_sec, r.move_rate_hz)
         self._sync_to_robot_pose(self.home_pose_deg)
-        self._self_check(self.home_pose_deg)
+        self._self_check(self.home_pose_deg, abort_on_error=True)
 
         # 4. 安全门（质心 + 碰撞）
         if cfg.safety.enable:
@@ -274,11 +274,13 @@ class F1TeleopController(HardwareTeleopController):
         else:
             print("[Setup] ⚠️ 安全门已禁用（无质心/碰撞保护）")
 
-    def _self_check(self, expected_deg: np.ndarray) -> None:
+    def _self_check(self, expected_deg: np.ndarray, *, abort_on_error: bool = False) -> None:
         fb = self.arm.get_arm_state_deg()
         diff = np.max(np.abs(fb - expected_deg))
         if diff > 10.0:
-            print(f"[Setup] ⚠️ 真机反馈与目标位姿最大偏差 {diff:.1f}°（>10°），请检查零位/方向标定")
+            print(f"[Setup] ⚠️ 真机反馈与目标位姿最大偏差 {diff:.1f}°（>10°），请检查零位/方向标定", flush=True)
+            if abort_on_error:
+                raise RuntimeError(f"启动回 home 自检失败：最大偏差 {diff:.1f}°（>10°），终止启动")
         else:
             print(f"[Setup] 真机反馈与目标位姿最大偏差 {diff:.1f}°，一致")
 

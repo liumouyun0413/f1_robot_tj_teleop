@@ -131,19 +131,20 @@ class HardwareTeleopController(BaseTeleopController, ABC):
     # 主入口
     # ------------------------------------------------------------------ #
     def run(self) -> None:
-        self._robot_setup()
-        self._stop_event.clear()
-
-        threads = [
-            threading.Thread(name="ik", target=self._ik_thread, args=(self._stop_event,), daemon=True),
-            threading.Thread(name="control", target=self._control_thread, args=(self._stop_event,), daemon=True),
-            threading.Thread(name="aux", target=self._aux_thread, args=(self._stop_event,), daemon=True),
-        ]
-        for t in threads:
-            t.start()
-
-        print("[Teleop] 运行中，Ctrl+C 退出")
+        threads = []
         try:
+            self._robot_setup()
+            self._stop_event.clear()
+
+            threads = [
+                threading.Thread(name="ik", target=self._ik_thread, args=(self._stop_event,), daemon=True),
+                threading.Thread(name="control", target=self._control_thread, args=(self._stop_event,), daemon=True),
+                threading.Thread(name="aux", target=self._aux_thread, args=(self._stop_event,), daemon=True),
+            ]
+            for t in threads:
+                t.start()
+
+            print("[Teleop] 运行中，Ctrl+C 退出")
             while self._should_keep_running():
                 if not all(t.is_alive() for t in threads):
                     print("[Teleop] 有线程异常退出，准备停机")
@@ -154,6 +155,7 @@ class HardwareTeleopController(BaseTeleopController, ABC):
         finally:
             self._stop_event.set()
             for t in threads:
-                t.join(timeout=2.0)
+                if t.ident is not None:
+                    t.join(timeout=2.0)
             self._shutdown_robot()
             print("[Teleop] 已退出")

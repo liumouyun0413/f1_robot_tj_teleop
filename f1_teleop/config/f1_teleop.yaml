@@ -151,9 +151,9 @@ chassis:
 
 # ----------------------------------------------------------------------------
 safety:
-  enable: false
+  enable: true
   enable_com_guard: false          # 质心保护
-  enable_collision_guard: false    # 手臂-机身碰撞检测
+  enable_collision_guard: true    # 手臂-机身碰撞检测
   # cyb_safe_control_real 的 python 模块目录（含 com_and_collision_protect_modules.py）
   # 机器人上实际部署的是加密版 cyb_dist（2026-11-09 核实）
   module_dir: /home/user/cyb_safe_control_real/cyb_dist/src/python
